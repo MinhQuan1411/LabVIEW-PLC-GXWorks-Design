@@ -1,0 +1,5 @@
+*.vi binary
+*.gxw binary
+*.mdb binary
+*.lvproj text eol=crlf
+*.lvlib text eol=crlf
