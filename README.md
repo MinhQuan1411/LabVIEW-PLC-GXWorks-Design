@@ -4,6 +4,15 @@ Bài thực hành **Thiết kế đồ hoạ / giao diện giám sát (Buổi 5)
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Kiến trúc
 
 ```
@@ -77,6 +86,22 @@ Theo tên vùng nhớ: M0/M1 thường đóng vai trò nút điều khiển từ
 - Chuyển sang **OPC UA** (MX OPC UA hoặc module OPC UA của LabVIEW), hoặc giao tiếp trực tiếp **MC Protocol/SLMP qua Ethernet** để bỏ phụ thuộc DCOM.
 - Bổ sung **alarm & event, ghi lịch sử bằng Citadel/CSV, biểu đồ xu hướng (trend)**, kiểm tra chất lượng tag (*quality*) và tự kết nối lại khi mất kết nối.
 - Viết theo kiến trúc **State Machine** hoặc **Producer–Consumer**, có xử lý lỗi. Xuất ladder ra PDF hoặc CSV để đọc được trên GitHub.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | OPC DA dựa trên DCOM, không mã hoá | MX OPC Server ⇄ `labview/Untitled Library 1.lvlib`, `opc/MXConfigurator.mdb` | 🔴 Cao | Cấu hình DCOM qua mạng thường phải nới lỏng quyền Windows → máy khác trong mạng có thể đọc/ghi tag PLC | Chạy LabVIEW và MX OPC Server trên cùng một máy; nếu cần qua mạng, dùng OPC UA có Security Policy và tài khoản |
+| 2 | Chưa có dừng khẩn cấp và xử lý mất kết nối | `plc/plc.gxw` + VI | 🔴 Cao | Mất kết nối OPC khi ngõ ra đang ON thì PLC giữ nguyên trạng thái | Thêm watchdog/heartbeat trong PLC: mất tín hiệu quá N giây thì tắt ngõ ra; nút E-STOP nối cứng |
+| 3 | Giao diện LabVIEW ghi trực tiếp ngõ ra PLC, không phân quyền | `labview/Untitled 1.vi` (5 tag) | 🟠 Trung bình | Ai ngồi trước máy HMI đều thao tác được; không có xác nhận trước lệnh quan trọng | Thêm đăng nhập/phân quyền (NI DSC User Accounts), hộp xác nhận, ghi log thao tác |
+| 4 | File nhị phân `.vi`/`.gxw` không review được | toàn repo | 🟡 Thấp | Khó phát hiện thay đổi bất thường khi tải bản từ nguồn khác | Chỉ mở file từ repo gốc; kiểm tra bằng LabVIEW Compare / GX Works2 Verify |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Chạy thử với GX Simulator trước khi nối PLC thật.
+- [ ] Không mở DCOM ra mạng chung.
 
 ---
 *Bài thực hành Thiết kế đồ hoạ – Buổi 5 · LabVIEW 2022 Q3 (DSC), Mitsubishi MX OPC Server 6, GX Works2.*
